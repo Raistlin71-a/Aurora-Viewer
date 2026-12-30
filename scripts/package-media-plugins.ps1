@@ -72,10 +72,14 @@ if ($Platform -eq 'windows') {
 
     # CEF runtime
     Copy-Required $bin @(
-        'chrome_elf.dll', 'd3dcompiler_47.dll', 'dxcompiler.dll', 'dxil.dll', 'libcef.dll', 'libEGL.dll',
-        'libGLESv2.dll', 'v8_context_snapshot.bin', 'vk_swiftshader.dll', 'vk_swiftshader_icd.json',
+        'chrome_elf.dll', 'd3dcompiler_47.dll', 'dxcompiler.dll', 'libcef.dll', 'v8_context_snapshot.bin',
+        'vk_swiftshader.dll', 'vk_swiftshader_icd.json',
         'vulkan-1.dll'
     ) $plugin
+    # only some CEF versions have these
+    foreach ($name in 'dxil.dll', 'libEGL.dll', 'libGLESv2.dll') {
+        if (Test-Path -LiteralPath (Join-Path $bin $name)) { Copy-Required $bin @($name) $plugin }
+    }
     Copy-Required $resources @('chrome_100_percent.pak', 'chrome_200_percent.pak', 'resources.pak', 'icudtl.dat', 'locales') $plugin
 
     # C++ runtime of the compiler that built the two binaries
