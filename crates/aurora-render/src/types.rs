@@ -1315,6 +1315,14 @@ pub struct PointLight {
     pub source_id: u32,
 }
 
+impl PointLight {
+    /// Whether it takes light away instead of giving it: its colour is below
+    /// zero, a studio light's that darkens.
+    pub fn takes_light(&self) -> bool {
+        self.color.min_element() < 0.0
+    }
+}
+
 /// Frustum and texture of a projector (a prim light with a light texture),
 /// as LLPipeline::setupSpotLight gives them to spotLightF.glsl (originally
 /// LGPL 2.1, Linden Research / Firestorm), in world space instead of screen
@@ -1484,7 +1492,8 @@ pub struct SnapshotSpec {
     /// The interface drawn over the scene, scaled from the window by
     /// `height / window height` (RenderUIInSnapshot).
     pub interface: bool,
-    /// HUD attachments drawn (RenderHUDInSnapshot).
+    /// HUD attachments drawn (RenderHUDInSnapshot), laid out for the whole
+    /// `photo`.
     pub huds: bool,
     /// The whole photo's size, which a tile's GTAO resolution follows:
     /// tiles of different sizes, at full and half resolution side by
